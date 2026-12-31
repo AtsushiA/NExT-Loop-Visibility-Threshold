@@ -50,11 +50,19 @@ jobs:
             php: '8.3'
           - wp: latest
             php: '8.4'
-          - wp: '6.8'
+          - wp: '6.1'
             php: '8.3'
-          - wp: '6.8'
+          - wp: '6.1'
             php: '8.4'
     steps:
+      - name: Latest WordPress version
+        id: wp
+        if: matrix.wp == 'latest'
+        run: |
+          version=$(curl -fsSL https://api.wordpress.org/core/version-check/1.7/ | jq -r '.offers[0].current')
+          test -n "$version" && test "$version" != null
+          echo "Latest WordPress: $version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
         with:
@@ -67,7 +75,7 @@ jobs:
       - name: Install WordPress test suite
         # 引数: <db-name> <db-user> <db-pass> <db-host> <wp-version> <skip-db-create>
         # 第6引数 true: MySQL サービスが用意した DB を再利用し DB 作成をスキップ
-        run: bash bin/install-wp-tests.sh wordpress_test root root 127.0.0.1 ${{ matrix.wp }} true
+        run: bash bin/install-wp-tests.sh wordpress_test root root 127.0.0.1 ${{ steps.wp.outputs.version || matrix.wp }} true
       - name: Run unit tests
         # Unit テストは WordPress 非依存の bootstrap（phpunit.xml.dist の既定）で実行する。
         # WP をロードすると Brain Monkey/Patchwork が WP 関数を再定義できず失敗するため、
@@ -83,9 +91,17 @@ jobs:
     name: Plugin Check
     runs-on: ubuntu-latest
     steps:
+      - name: Latest WordPress version
+        id: wp
+        run: |
+          version=$(curl -fsSL https://api.wordpress.org/core/version-check/1.7/ | jq -r '.offers[0].current')
+          test -n "$version" && test "$version" != null
+          echo "Latest WordPress: $version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
       - uses: wordpress/plugin-check-action@v1
         with:
+          wp-version: ${{ steps.wp.outputs.version }}
           # テキストドメインは小文字の WP 慣習 next-loop-visibility-threshold。
           # ディレクトリ名(NExT-Loop-Visibility-Threshold)とは大文字小文字が異なるため
           # 正規の slug を明示し、TextDomainMismatch を正しく解消する。
