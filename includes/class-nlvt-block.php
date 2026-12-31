@@ -98,8 +98,9 @@ class NLVT_Block {
 			$query_args = $this->build_query_args_from_context( $query_context );
 		}
 
-		// ページネーションを無効にして全投稿数を取得.
-		$query_args['posts_per_page']         = -1;
+		// 件数だけが必要なので 1 件のみ取得し、found_posts（SQL_CALC_FOUND_ROWS）で総数を得る.
+		// posts_per_page=-1 で全 ID を読み込むと、閲覧のたびに投稿数に比例したメモリ・DB 負荷が発生するため避ける.
+		$query_args['posts_per_page']         = 1;
 		$query_args['fields']                 = 'ids';
 		$query_args['no_found_rows']          = false;
 		$query_args['update_post_meta_cache'] = false;

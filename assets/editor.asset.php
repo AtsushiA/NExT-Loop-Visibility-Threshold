@@ -6,6 +6,11 @@
  * WordPress は同名の .asset.php を参照して依存パッケージを解決します。
  * このファイルがないと wp-blocks 等がロードされる前にスクリプトが実行されます。
  */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 return array(
 	'dependencies' => array(
 		'wp-blocks',
