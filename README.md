@@ -146,6 +146,10 @@ GPL-2.0-or-later — https://www.gnu.org/licenses/gpl-2.0.html
 
 ## 変更履歴
 
+### 1.1.3
+
+- CI: WordPress 最新版を API で取得してテストするよう変更
+
 ### 1.1.2
 
 - セキュリティ監査に基づく修正
