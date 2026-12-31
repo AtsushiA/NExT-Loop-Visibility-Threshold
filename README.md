@@ -146,6 +146,13 @@ GPL-2.0-or-later — https://www.gnu.org/licenses/gpl-2.0.html
 
 ## 変更履歴
 
+### 1.1.2
+
+- セキュリティ監査に基づく修正
+  - 投稿数のカウント時に全投稿 ID を読み込まないよう変更（閲覧ごとの負荷を軽減）
+  - `assets/editor.asset.php` に直接アクセス防止（ABSPATH チェック）を追加
+  - CI ワークフローの `GITHUB_TOKEN` 権限を `contents: read` に制限
+
 ### 1.1.1
 
 - 開発・テスト・CI/CD 基盤を追加（phpcs / PHPUnit / GitHub Actions / Plugin Check / タグリリース）
